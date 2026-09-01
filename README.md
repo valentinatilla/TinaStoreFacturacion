@@ -176,10 +176,18 @@ Ver [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)
 | `v0.8.0` | ✅ Completada | Cobertura de tests unitarios (78 tests — todos los servicios y validadores) |
 | `v1.0.0` | ✅ Completada | Primera versión estable para producción — auditoría final, seguridad y documentación |
 | `v1.7.0` | ✅ Completada | Imágenes AVIF, filtro recientes, SKU editable, importación con egresos e imágenes, edición masiva categoría/proveedor, bloqueo de anulación de egresos |
+| `v1.8.0` | ✅ Completada | Caja en tiempo real en dashboard, correcciones de cálculo por movimientos, búsqueda de productos corregida en nueva venta, compras de productos colapsadas y paginadas en egresos |
 
 ---
 
 ## 🗓️ Historial de cambios recientes
+
+### v1.8.0 — 2026-09-01 — Caja en tiempo real, precisión de cálculo y mejoras UX en ventas/egresos
+- **Dashboard**: nuevo KPI **Dinero actual en caja** con base inicial configurable y cálculo por movimientos reales.
+- **Caja**: ajustes de cálculo para considerar pagos de ventas y egresos registrados desde la fecha base, con correcciones por desfases de fecha base históricos.
+- **Visual**: el valor de caja se muestra en **rojo** cuando queda en negativo.
+- **Nueva Venta**: corregido el input de búsqueda de productos para evitar pérdida de caracteres al escribir.
+- **Egresos**: sección **Compras de productos** contraída por defecto y paginada (máximo 10 registros por página al desplegar).
 
 ### Unreleased — Mejoras de ventas y experiencia móvil
 - **Edición de ventas**: búsqueda de productos por nombre o SKU en cada línea; al eliminar una línea, el total se recalcula de inmediato y el inventario se ajusta al guardar la edición.

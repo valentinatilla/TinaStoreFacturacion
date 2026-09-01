@@ -79,7 +79,9 @@
                 </div>
                 <!-- Búsqueda -->
                 <input class="form-control form-control-sm" placeholder="🔍 Buscar producto..."
-                       @bind="_busquedaProducto" @oninput="FiltrarProductos" />
+                       @bind-value="_busquedaProducto"
+                       @bind-value:event="oninput"
+                       @bind-value:after="FiltrarProductosActual" />
             </div>
 
             @if (_productosFiltrados.Any() && (!string.IsNullOrEmpty(_busquedaProducto) || _filtroCategoriaId > 0))
@@ -455,12 +457,6 @@
     private async Task HandleVentaKeyDown(KeyboardEventArgs e)
     {
         if (e.Key == "Enter" && !_creando) await CrearFactura();
-    }
-
-    private void FiltrarProductos(ChangeEventArgs e)
-    {
-        _busquedaProducto = e.Value?.ToString() ?? "";
-        AplicarFiltros();
     }
 
     private void FiltrarProductosActual() => AplicarFiltros();

@@ -246,6 +246,20 @@ public class DashboardRepository(AppDbContext context) : IDashboardRepository
             .Take(top)
             .ToListAsync(ct);
 
+    public async Task<decimal> GetInitialSalesPaymentsSinceAsync(DateTime desdeUtc, CancellationToken ct = default)
+        => await _db.Payments
+            .Include(p => p.Invoice)
+            .Include(p => p.PaymentMethod)
+            .Where(p => p.CreatedAt >= desdeUtc
+                        && p.Invoice.Status != Domain.Enums.InvoiceStatus.Cancelled
+                        && p.PaymentMethod.Type != Domain.Enums.PaymentMethodType.Credit)
+            .SumAsync(p => p.Amount, ct);
+
+    public async Task<decimal> GetActiveExpensesSinceAsync(DateTime desdeUtc, CancellationToken ct = default)
+        => await _db.Expenses
+            .Where(e => e.Status == Domain.Enums.ExpenseStatus.Active && e.CreatedAt >= desdeUtc)
+            .SumAsync(e => e.Amount, ct);
+
     public async Task<(int ProductId, string ProductName, string? Sku, int Units, decimal Revenue)?> GetTopProductThisMonthAsync(
         DateTime mesInicio, CancellationToken ct = default)
     {

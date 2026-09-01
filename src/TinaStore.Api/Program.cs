@@ -205,7 +205,7 @@ try
     app.MapGet("/", () => Results.Ok(new
     {
         message     = "TinaStore API funcionando ✓",
-        version     = "1.0.0",
+        version     = "1.8.0",
         environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production"
     }));
 

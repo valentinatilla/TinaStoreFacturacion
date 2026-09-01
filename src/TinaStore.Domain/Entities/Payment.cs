@@ -13,4 +13,5 @@ public class Payment : BaseEntity
     public decimal Amount { get; set; }
     public string? Reference { get; set; }
     public string? Notes { get; set; }
+    public bool IsInitialPayment { get; set; } = false;
 }

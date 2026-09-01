@@ -146,7 +146,9 @@ Formato: `tipo: descripción corta en español`
 | `v0.6.0` | Importación/exportación Excel | ✅ Completada |
 | `v0.7.0` | Configuración de tienda + administración de usuarios | ✅ Completada |
 | `v0.8.0` | Cobertura de tests unitarios (CustomerService, ExpenseService, InvoiceService) | ✅ Completada |
-| `v1.0.0` | Primera versión completa y estable para la tienda | 🔄 En progreso |
+| `v1.0.0` | Primera versión completa y estable para la tienda | ✅ Completada |
+| `v1.7.0` | Imágenes AVIF, filtros recientes, importación mejorada y controles de egresos | ✅ Completada |
+| `v1.8.0` | Caja en tiempo real, precisión de cálculo y mejoras UX en ventas/egresos | ✅ Completada |
 
 ---
 

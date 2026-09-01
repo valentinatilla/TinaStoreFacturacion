@@ -617,6 +617,9 @@ namespace TinaStore.Infrastructure.Data.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsInitialPayment")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Notes")
                         .HasColumnType("TEXT");
 
@@ -896,6 +899,13 @@ namespace TinaStore.Infrastructure.Data.Migrations
                     b.Property<bool>("AllowNegativeStock")
                         .HasColumnType("INTEGER");
 
+                    b.Property<decimal>("CashBaselineAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("CashBaselineDateUtc")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
@@ -947,6 +957,8 @@ namespace TinaStore.Infrastructure.Data.Migrations
                         {
                             Id = 1,
                             AllowNegativeStock = false,
+                            CashBaselineAmount = 215175m,
+                            CashBaselineDateUtc = new DateTime(2026, 9, 1, 16, 9, 16, 0, DateTimeKind.Utc),
                             CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Currency = "COP",
                             InvoiceConsecutive = 1,

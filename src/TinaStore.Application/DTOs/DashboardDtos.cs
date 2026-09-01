@@ -12,6 +12,9 @@ public record DashboardDto(
     decimal TotalPorCobrar,
     int ClientesConDeuda,
 
+    // ─── Caja ─────────────────────────────────────────────────────────────────
+    decimal DineroActualCaja,
+
     // ─── Gastos ───────────────────────────────────────────────────────────────
     decimal GastosHoy,
     decimal GastosMes,
