@@ -64,31 +64,70 @@ else
     </div>
 
     <!-- Tabla 1: Compras de productos -->
-    <h6 class="fw-bold mb-2 mt-3"><i class="bi bi-box-seam me-2 text-purple"></i>Compras de productos</h6>
-    <div class="card ts-table border-0 mb-4">
-        <!-- Vista desktop -->
-        <div class="d-none d-md-block table-responsive">
-            <table class="table table-hover mb-0">
-                <thead>
-                    <tr><th>Fecha</th><th>Descripción</th><th>Proveedor</th><th class="text-end">Monto</th><th></th></tr>
-                </thead>
-                <tbody>
-                    @foreach (var e in _filtradosCompras)
-                    {
-                        var anulado = e.Status != 0;
-                        <tr class="@(anulado ? "text-muted" : "")"
-                            style="@(anulado ? "opacity:.55" : "")">
-                            <td class="text-muted small">@e.ExpenseDate.ToString("dd/MM/yyyy")</td>
-                            <td>@if (anulado){<s>@e.Description</s>}else{@e.Description}</td>
-                            <td class="text-muted small">@(e.SupplierName ?? string.Empty)</td>
-                            <td class="text-end fw-semibold">
-                                @if (anulado){<s>$@e.Amount.ToString("N0")</s>}else{<span>$@e.Amount.ToString("N0")</span>}
-                            </td>
-                            <td class="text-end">
+    <div class="d-flex justify-content-between align-items-center mb-2 mt-3">
+        <h6 class="fw-bold mb-0"><i class="bi bi-box-seam me-2 text-purple"></i>Compras de productos</h6>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="() => _mostrarCompras = !_mostrarCompras">
+            <i class="bi @(_mostrarCompras ? "bi-chevron-up" : "bi-chevron-down") me-1"></i>
+            @(_mostrarCompras ? "Ocultar" : "Mostrar")
+        </button>
+    </div>
+
+    @if (_mostrarCompras)
+    {
+        <div class="card ts-table border-0 mb-2">
+            <!-- Vista desktop -->
+            <div class="d-none d-md-block table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr><th>Fecha</th><th>Descripción</th><th>Proveedor</th><th class="text-end">Monto</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var e in ComprasPaginadas)
+                        {
+                            var anulado = e.Status != 0;
+                            <tr class="@(anulado ? "text-muted" : "")"
+                                style="@(anulado ? "opacity:.55" : "")">
+                                <td class="text-muted small">@e.ExpenseDate.ToString("dd/MM/yyyy")</td>
+                                <td>@if (anulado){<s>@e.Description</s>}else{@e.Description}</td>
+                                <td class="text-muted small">@(e.SupplierName ?? string.Empty)</td>
+                                <td class="text-end fw-semibold">
+                                    @if (anulado){<s>$@e.Amount.ToString("N0")</s>}else{<span>$@e.Amount.ToString("N0")</span>}
+                                </td>
+                                <td class="text-end">
+                                    @if (e.Status == 0)
+                                    {
+                                        <button class="btn btn-sm btn-outline-danger" title="Anular"
+                                                @onclick="() => PedirConfirmacionAnular(e)">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Anulado</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (!_filtradosCompras.Any())
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-3">Sin compras de productos en el período</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Vista móvil: cards compras -->
+            <div class="d-md-none p-2">
+                @foreach (var e in ComprasPaginadas)
+                {
+                    var anulado = e.Status != 0;
+                    <div class="ts-mobile-card" style="@(anulado ? "opacity:.55" : "")">
+                        <div class="ts-mc-header">
+                            <div class="ts-mc-title" style="@(anulado ? "text-decoration:line-through" : "")">@e.Description</div>
+                            <div class="ts-mc-actions">
                                 @if (e.Status == 0)
                                 {
-                                    <button class="btn btn-sm btn-outline-danger" title="Anular"
-                                            @onclick="() => PedirConfirmacionAnular(e)">
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => PedirConfirmacionAnular(e)">
                                         <i class="bi bi-x-circle"></i>
                                     </button>
                                 }
@@ -96,63 +135,45 @@ else
                                 {
                                     <span class="badge bg-danger">Anulado</span>
                                 }
-                            </td>
-                        </tr>
-                    }
-                    @if (!_filtradosCompras.Any())
-                    {
-                        <tr><td colspan="5" class="text-center text-muted py-3">Sin compras de productos en el período</td></tr>
-                    }
-                </tbody>
-            </table>
+                            </div>
+                        </div>
+                        <div class="ts-mc-body">
+                            <div class="ts-mc-field">
+                                <span class="ts-mc-label">Fecha</span>
+                                <span class="ts-mc-value">@e.ExpenseDate.ToString("dd/MM/yy")</span>
+                            </div>
+                            <div class="ts-mc-field">
+                                <span class="ts-mc-label">Monto</span>
+                                <span class="ts-mc-value @(anulado ? "" : "text-purple")">$@e.Amount.ToString("N0")</span>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(e.SupplierName))
+                            {
+                                <div class="ts-mc-field">
+                                    <span class="ts-mc-label">Proveedor</span>
+                                    <span class="ts-mc-value">@e.SupplierName</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+                @if (!_filtradosCompras.Any())
+                {
+                    <div class="text-center text-muted py-3">Sin compras de productos en el período</div>
+                }
+            </div>
         </div>
 
-        <!-- Vista móvil: cards compras -->
-        <div class="d-md-none p-2">
-            @foreach (var e in _filtradosCompras)
-            {
-                var anulado = e.Status != 0;
-                <div class="ts-mobile-card" style="@(anulado ? "opacity:.55" : "")">
-                    <div class="ts-mc-header">
-                        <div class="ts-mc-title" style="@(anulado ? "text-decoration:line-through" : "")">@e.Description</div>
-                        <div class="ts-mc-actions">
-                            @if (e.Status == 0)
-                            {
-                                <button class="btn btn-sm btn-outline-danger" @onclick="() => PedirConfirmacionAnular(e)">
-                                    <i class="bi bi-x-circle"></i>
-                                </button>
-                            }
-                            else
-                            {
-                                <span class="badge bg-danger">Anulado</span>
-                            }
-                        </div>
-                    </div>
-                    <div class="ts-mc-body">
-                        <div class="ts-mc-field">
-                            <span class="ts-mc-label">Fecha</span>
-                            <span class="ts-mc-value">@e.ExpenseDate.ToString("dd/MM/yy")</span>
-                        </div>
-                        <div class="ts-mc-field">
-                            <span class="ts-mc-label">Monto</span>
-                            <span class="ts-mc-value @(anulado ? "" : "text-purple")">$@e.Amount.ToString("N0")</span>
-                        </div>
-                        @if (!string.IsNullOrWhiteSpace(e.SupplierName))
-                        {
-                            <div class="ts-mc-field">
-                                <span class="ts-mc-label">Proveedor</span>
-                                <span class="ts-mc-value">@e.SupplierName</span>
-                            </div>
-                        }
-                    </div>
+        @if (TotalPaginasCompras > 1)
+        {
+            <div class="d-flex justify-content-between align-items-center mb-4 px-1">
+                <small class="text-muted">Página @_paginaCompras de @TotalPaginasCompras</small>
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-secondary" @onclick="PaginaComprasAnterior" disabled="@(_paginaCompras == 1)">Anterior</button>
+                    <button class="btn btn-outline-secondary" @onclick="PaginaComprasSiguiente" disabled="@(_paginaCompras >= TotalPaginasCompras)">Siguiente</button>
                 </div>
-            }
-            @if (!_filtradosCompras.Any())
-            {
-                <div class="text-center text-muted py-3">Sin compras de productos en el período</div>
-            }
-        </div>
-    </div>
+            </div>
+        }
+    }
 
     <!-- Tabla 2: Otros egresos -->
     <div class="d-flex justify-content-between align-items-center mb-2">
@@ -378,6 +399,14 @@ else
     private string? _filtroHastaStr = DateTime.Today.ToString("yyyy-MM-dd");
     private int _filtroCategoriaId;
 
+    private bool _mostrarCompras;
+    private int _paginaCompras = 1;
+    private const int TamPaginaCompras = 10;
+    private int TotalPaginasCompras => Math.Max(1, (int)Math.Ceiling(_filtradosCompras.Count / (double)TamPaginaCompras));
+    private IEnumerable<EgresoDto> ComprasPaginadas => _filtradosCompras
+        .Skip((_paginaCompras - 1) * TamPaginaCompras)
+        .Take(TamPaginaCompras);
+
     private string TotalCompras =>
         $"${_filtradosCompras.Where(e => e.Status == 0).Sum(e => e.Amount):N0}";
     private string TotalOtros =>
@@ -418,6 +447,19 @@ else
             .Where(e => !e.ExpenseCategoryName.Equals(CategoriaCompras, StringComparison.OrdinalIgnoreCase))
             .Where(e => _filtroCategoriaId == 0 || e.ExpenseCategoryId == _filtroCategoriaId)
             .ToList();
+
+        if (_paginaCompras > TotalPaginasCompras) _paginaCompras = TotalPaginasCompras;
+        if (_paginaCompras < 1) _paginaCompras = 1;
+    }
+
+    private void PaginaComprasAnterior()
+    {
+        if (_paginaCompras > 1) _paginaCompras--;
+    }
+
+    private void PaginaComprasSiguiente()
+    {
+        if (_paginaCompras < TotalPaginasCompras) _paginaCompras++;
     }
 
     private void LimpiarFiltros()

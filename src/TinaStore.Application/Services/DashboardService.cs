@@ -1,6 +1,7 @@
 using TinaStore.Application.DTOs;
 using TinaStore.Application.Helpers;
 using TinaStore.Application.Interfaces;
+using TinaStore.Domain.Entities;
 using TinaStore.Domain.Enums;
 using TinaStore.Domain.Interfaces;
 
@@ -9,11 +10,13 @@ namespace TinaStore.Application.Services;
 public sealed class DashboardService : IDashboardService
 {
     private readonly IDashboardRepository _repo;
+    private readonly IRepository<StoreSettings> _settings;
     private readonly IAppClock _clock;
 
-    public DashboardService(IDashboardRepository repo, IAppClock clock)
+    public DashboardService(IDashboardRepository repo, IRepository<StoreSettings> settings, IAppClock clock)
     {
         _repo = repo;
+        _settings = settings;
         _clock = clock;
     }
 
@@ -35,6 +38,53 @@ public sealed class DashboardService : IDashboardService
         var ventasMes = await _repo.GetSalesMonthAsync(mesInicio);
         var totalPorCobrar = await _repo.GetTotalReceivableAsync();
         var clientesConDeuda = await _repo.GetCustomersWithDebtAsync();
+
+        var settings = await _settings.GetByIdAsync(1)
+            ?? throw new InvalidOperationException("No se encontró la configuración de la tienda.");
+
+        var ahoraCaja = _clock.Now;
+        var cajaDesdeUtc = settings.CashBaselineDateUtc;
+
+        // Compatibilidad: algunas bases guardaron la fecha base en UTC (campo histórico)
+        // pero los movimientos se auditan en hora local UTC-5. Convertimos una sola vez.
+        if (cajaDesdeUtc.HasValue && cajaDesdeUtc.Value > ahoraCaja.AddHours(1))
+        {
+            cajaDesdeUtc = cajaDesdeUtc.Value.AddHours(-5);
+            settings.CashBaselineDateUtc = cajaDesdeUtc;
+            await _settings.UpdateAsync(settings);
+            await _settings.SaveChangesAsync();
+        }
+
+        // Si la base de caja aún no está definida (o quedó en el futuro),
+        // fijarla una sola vez para no mover la ventana de cálculo en cada consulta.
+        if (!cajaDesdeUtc.HasValue || cajaDesdeUtc.Value > ahoraCaja)
+        {
+            cajaDesdeUtc = ahoraCaja;
+            settings.CashBaselineDateUtc = cajaDesdeUtc;
+            await _settings.UpdateAsync(settings);
+            await _settings.SaveChangesAsync();
+        }
+
+        var cajaBase = settings.CashBaselineAmount;
+        var fechaBaseCaja = cajaDesdeUtc!.Value;
+        var ingresosCaja = await _repo.GetInitialSalesPaymentsSinceAsync(fechaBaseCaja);
+        var egresosCaja = await _repo.GetActiveExpensesSinceAsync(fechaBaseCaja);
+
+        // Protección ante descalce histórico: si la diferencia acumulada es atípicamente alta,
+        // reanclar desde el momento actual para respetar la regla de "desde ahora".
+        var netoMovimientos = ingresosCaja - egresosCaja;
+        if (Math.Abs(netoMovimientos) > 50_000_000m)
+        {
+            fechaBaseCaja = ahoraCaja;
+            settings.CashBaselineDateUtc = fechaBaseCaja;
+            await _settings.UpdateAsync(settings);
+            await _settings.SaveChangesAsync();
+            ingresosCaja = 0;
+            egresosCaja = 0;
+        }
+
+        var dineroActualCaja = cajaBase + ingresosCaja - egresosCaja;
+
         var gastosHoy = await _repo.GetExpensesTodayAsync(hoyInicio, hoyFin);
         var gastosMes = await _repo.GetExpensesMonthAsync(mesInicio);
         var productosStockBajo = await _repo.GetLowStockCountAsync();
@@ -72,6 +122,7 @@ public sealed class DashboardService : IDashboardService
         return new DashboardDto(
             ventasHoy, cantidadHoy, ventasSemana, ventasMes,
             totalPorCobrar, clientesConDeuda,
+            dineroActualCaja,
             gastosHoy, gastosMes,
             productosStockBajo, totalProductosActivos,
             ultimasFacturas, topDeudores,

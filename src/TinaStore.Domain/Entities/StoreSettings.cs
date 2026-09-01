@@ -15,4 +15,6 @@ public class StoreSettings : BaseEntity
     public decimal TaxPercentage { get; set; } = 0;
     public int InvoiceConsecutive { get; set; } = 1;
     public bool AllowNegativeStock { get; set; } = false;
+    public decimal CashBaselineAmount { get; set; } = 0;
+    public DateTime? CashBaselineDateUtc { get; set; }
 }

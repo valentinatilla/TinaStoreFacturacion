@@ -91,9 +91,10 @@ public class AppDbContext : DbContext
             TaxPercentage = 0,
             InvoiceConsecutive = 1,
             AllowNegativeStock = false,
+            CashBaselineAmount = 215175m,
+            CashBaselineDateUtc = new DateTime(2026, 9, 1, 16, 9, 16, DateTimeKind.Utc),
             CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc)
         });
-
         // Datos iniciales: categorías por defecto
         modelBuilder.Entity<Category>().HasData(
             new Category { Id = 1,  Name = "General",        Description = "Categoría general",                         IsActive = true, CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc) },

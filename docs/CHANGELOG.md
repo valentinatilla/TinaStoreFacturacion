@@ -5,6 +5,29 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [1.8.0] — 2026-09-01 — Caja en tiempo real, precisión de cálculo y mejoras UX
+
+### Módulos afectados
+`DashboardDtos`, `DashboardService`, `IRepositories`, `SpecificRepositories`, `Payment`, `StoreSettings`, `InvoiceService`, `TinaStoreApiClient`, `Home.razor`, `Facturas/Nueva.razor`, `Egresos/Index.razor`, `Program.cs`, `Migrations`
+
+---
+
+### Añadido
+
+- Dashboard: nuevo KPI **Dinero actual en caja** en la vista principal.
+- Persistencia de línea base de caja en configuración (`CashBaselineAmount`, `CashBaselineDateUtc`).
+- Distinción de pagos iniciales de venta (`IsInitialPayment`) para trazabilidad de movimientos.
+- En Egresos, la sección **Compras de productos** inicia contraída y con paginación de 10 registros por página al desplegar.
+
+### Corregido
+
+- Cálculo de caja en tiempo real: suma pagos de ventas y resta egresos activos desde la línea base definida.
+- Ajustes de fecha base para evitar desfases históricos y asegurar actualización en tiempo real de caja.
+- Nueva Venta: corregido el input de búsqueda de productos para evitar borrado/perdida de letras al escribir.
+- Dashboard: monto de caja en rojo cuando el saldo es negativo.
+
+---
+
 ## [1.7.0] — 2026-07-02 — Imágenes, AVIF, Filtros, Importación mejorada y Egresos seguros
 
 ### Módulos afectados

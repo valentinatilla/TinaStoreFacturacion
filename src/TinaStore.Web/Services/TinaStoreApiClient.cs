@@ -14,6 +14,7 @@ public record DashboardDto(
     decimal VentasMes,
     decimal TotalPorCobrar,
     int ClientesConDeuda,
+    decimal DineroActualCaja,
     decimal GastosHoy,
     decimal GastosMes,
     int ProductosStockBajo,

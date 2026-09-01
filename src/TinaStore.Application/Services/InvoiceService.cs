@@ -176,7 +176,8 @@ public sealed class InvoiceService : IInvoiceService
                 PaymentDate = _clock.Now,
                 Amount = pago.Amount,
                 Reference = pago.Reference,
-                Notes = pago.Notes
+                Notes = pago.Notes,
+                IsInitialPayment = true
             });
         }
 
@@ -238,7 +239,8 @@ public sealed class InvoiceService : IInvoiceService
             PaymentDate = _clock.Now,
             Amount = montoAplicado,
             Reference = dto.Reference,
-            Notes = dto.Notes
+            Notes = dto.Notes,
+            IsInitialPayment = false
         };
 
         await _payments.AddAsync(pago);
