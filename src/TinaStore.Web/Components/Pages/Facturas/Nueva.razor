@@ -87,9 +87,7 @@
             @if (_productosFiltrados.Any() && (!string.IsNullOrEmpty(_busquedaProducto) || _filtroCategoriaId > 0))
             {
                 <div class="list-group mb-3" style="max-height:260px; overflow-y:auto;">
-                    @foreach (var p in string.IsNullOrWhiteSpace(_busquedaProducto)
-                        ? _productosFiltrados
-                        : _productosFiltrados.Take(10))
+                    @foreach (var p in _productosFiltrados)
                     {
                         <button class="list-group-item list-group-item-action d-flex flex-wrap justify-content-between align-items-center py-2 gap-1"
                                 style="min-width:0;"

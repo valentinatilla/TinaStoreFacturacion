@@ -90,7 +90,10 @@ public record InvoiceSummaryDto(
     InvoiceStatus Status,
     string StatusName,
     decimal AmountPaid = 0
-);
+)
+{
+    public List<string> ProductNames { get; init; } = [];
+}
 
 /// <summary>Datos para anular una factura.</summary>
 public record CancelInvoiceDto(string Reason);

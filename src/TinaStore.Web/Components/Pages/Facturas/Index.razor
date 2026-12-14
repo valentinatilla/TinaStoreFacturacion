@@ -39,12 +39,17 @@ else
 {
     <div class="ts-filter-bar">
         <div class="row g-2 align-items-end">
-            <div class="col-sm-6 col-md-3">
+            <div class="col-sm-6 col-md-2">
                 <label class="form-label">N° o cliente</label>
                 <div class="input-group input-group-sm">
                     <span class="input-group-text"><i class="bi bi-search"></i></span>
                     <input class="form-control form-control-sm" placeholder="Buscar..." @oninput="Filtrar" />
                 </div>
+            </div>
+            <div class="col-sm-6 col-md-2">
+                <label class="form-label" for="filtro-producto">Producto</label>
+                <input id="filtro-producto" class="form-control form-control-sm" placeholder="Nombre del producto..."
+                       @bind="_productoFiltro" @bind:event="oninput" @bind:after="AplicarFiltros" />
             </div>
             <div class="col-sm-6 col-md-2">
                 <label class="form-label">Estado</label>
@@ -579,7 +584,7 @@ else
                                 @if (linea.ShowProductResults && !string.IsNullOrWhiteSpace(linea.ProductSearch))
                                 {
                                     <div class="list-group position-absolute w-100 shadow-sm" style="z-index:1060;max-height:190px;overflow-y:auto;">
-                                        @foreach (var p in ProductosParaEditar(linea).Take(8))
+                                        @foreach (var p in ProductosParaEditar(linea))
                                         {
                                             <button type="button" class="list-group-item list-group-item-action py-2"
                                                     @onclick="() => SeleccionarProductoLinea(linea, p)">
@@ -683,6 +688,7 @@ else
     private string? _mensaje;
     private bool _exito;
     private string    _busqueda     = "";
+    private string    _productoFiltro = "";
     private string    _estadoFiltro = "";
     private DateTime? _filtroDesde;
     private DateTime? _filtroHasta;
@@ -817,6 +823,7 @@ else
     private void LimpiarFiltros()
     {
         _busqueda     = "";
+        _productoFiltro = "";
         _estadoFiltro = "";
         _filtroDesde  = null;
         _filtroHasta  = null;
@@ -842,6 +849,8 @@ else
                 (string.IsNullOrEmpty(_busqueda) ||
                  f.InvoiceNumber.Contains(_busqueda, StringComparison.OrdinalIgnoreCase) ||
                  f.CustomerName.Contains(_busqueda, StringComparison.OrdinalIgnoreCase))
+             && (string.IsNullOrWhiteSpace(_productoFiltro) ||
+                 f.ProductNames.Any(nombre => nombre.Contains(_productoFiltro.Trim(), StringComparison.OrdinalIgnoreCase)))
              && (string.IsNullOrEmpty(_estadoFiltro) || f.StatusName == _estadoFiltro)
              && (_filtroDesde is null || f.InvoiceDate >= _filtroDesde)
              && (_filtroHasta is null || f.InvoiceDate <= _filtroHasta))

@@ -104,6 +104,7 @@ public class InvoiceRepository(AppDbContext context) : Repository<Invoice>(conte
     public async Task<IReadOnlyList<Invoice>> GetByDateRangeAsync(DateTime from, DateTime to, CancellationToken ct = default)
         => await DbSet
             .Include(i => i.Customer)
+            .Include(i => i.Details)
             .Where(i => i.InvoiceDate >= from && i.InvoiceDate <= to)
             .OrderByDescending(i => i.InvoiceDate)
             .ToListAsync(ct);
@@ -118,6 +119,7 @@ public class InvoiceRepository(AppDbContext context) : Repository<Invoice>(conte
     public async Task<IReadOnlyList<Invoice>> GetAllWithCustomerAsync(CancellationToken ct = default)
         => await DbSet
             .Include(i => i.Customer)
+            .Include(i => i.Details)
             .OrderByDescending(i => i.InvoiceDate)
             .ToListAsync(ct);
 }
