@@ -505,7 +505,10 @@ public sealed class InvoiceService : IInvoiceService
         i.Status,
         StatusEnEspanol(i.Status),
         i.AmountPaid
-    );
+    )
+    {
+        ProductNames = i.Details.Select(d => d.ProductName).Distinct().ToList()
+    };
 
     private static InvoiceDto ToDto(Invoice i) => new(
         i.Id,

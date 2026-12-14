@@ -52,7 +52,10 @@ public record BulkUpdateItemDto(int ProductId, decimal? NuevoCosto, decimal? Nue
 public record BulkUpdateItemResultDto(int ProductId, string ProductName, bool Ok, string? Error);
 public record BulkUpdateResultDto(int TotalSolicitados, int TotalActualizados, int TotalErrores, List<BulkUpdateItemResultDto> Resultados);
 
-public record FacturaDto(int Id, string InvoiceNumber, DateTime InvoiceDate, string CustomerName, decimal Subtotal, decimal DiscountAmount, decimal TaxAmount, decimal Total, decimal AmountPaid, decimal Balance, int Status, string StatusName, string? Notes);
+public record FacturaDto(int Id, string InvoiceNumber, DateTime InvoiceDate, string CustomerName, decimal Subtotal, decimal DiscountAmount, decimal TaxAmount, decimal Total, decimal AmountPaid, decimal Balance, int Status, string StatusName, string? Notes)
+{
+    public List<string> ProductNames { get; init; } = [];
+}
 public record CreateFacturaDto(int CustomerId, decimal DiscountAmount, decimal TaxAmount, string? Notes, List<CreateDetalleFacturaDto> Details, CreatePagoInicialDto? PagoInicial);
 public record CreateDetalleFacturaDto(int? ProductId, int Quantity, decimal UnitPrice, decimal DiscountAmount = 0, string? FreeDescription = null);
 public record CreatePagoInicialDto(int PaymentMethodId, decimal Amount, string? Reference, string? Notes);
