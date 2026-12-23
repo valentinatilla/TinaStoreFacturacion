@@ -97,19 +97,19 @@ public sealed class ExpenseService : IExpenseService
     {
         var entity = await _expenses.GetByIdAsync(id);
         if (entity is null) return false;
-        entity.Status = ExpenseStatus.Cancelled;
+        if (entity.Status == ExpenseStatus.Cancelled) return true;
 
-        // Si el egreso tiene producto y cantidad, verificar si tiene ventas antes de revertir el stock
+        // Si el egreso tiene producto y cantidad, verificar si tiene ventas no anuladas antes de revertir el stock
         if (entity.ProductId.HasValue && entity.StockQty.HasValue && entity.StockQty.Value > 0)
         {
             var ventasDelProducto = await _invoiceDetails.FindAsync(
-                d => d.ProductId == entity.ProductId.Value);
+                d => d.ProductId == entity.ProductId.Value && d.Invoice.Status != InvoiceStatus.Cancelled);
 
             if (ventasDelProducto.Count > 0)
                 throw new DomainException(
-                    $"No se puede anular este egreso: el producto tiene {ventasDelProducto.Count} línea(s) de venta registrada(s). " +
+                    $"No se puede anular este egreso: el producto tiene {ventasDelProducto.Count} línea(s) de venta no anulada(s). " +
                     "Anular revertirá el stock, lo cual podría dejar inconsistencias. " +
-                    "Si deseas continuar, elimina primero las ventas asociadas.");
+                    "Si deseas continuar, anula primero las ventas asociadas.");
 
             var producto = await _products.GetByIdAsync(entity.ProductId.Value);
             if (producto is not null)
@@ -119,6 +119,7 @@ public sealed class ExpenseService : IExpenseService
             }
         }
 
+        entity.Status = ExpenseStatus.Cancelled;
         await _expenses.UpdateAsync(entity);
         await _expenses.SaveChangesAsync();
         return true;
